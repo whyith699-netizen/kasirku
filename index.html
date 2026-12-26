@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KasirKu — POS Modern</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">◆</span> KasirKu</div>
+  <nav class="tabs">
+    <button class="tab active" data-view="kasir">Kasir</button>
+    <button class="tab" data-view="produk">Produk</button>
+    <button class="tab" data-view="riwayat">Riwayat</button>
+    <button class="tab" data-view="laporan">Laporan</button>
+  </nav>
+  <div class="clock" id="clock"></div>
+</header>
+
+<main>
+  <!-- ============ KASIR ============ -->
+  <section id="view-kasir" class="view active">
+    <div class="kasir-grid">
+      <div class="panel panel-produk">
+        <div class="panel-head">
+          <h2>Produk</h2>
+          <input type="search" id="search" placeholder="Cari produk…" autocomplete="off">
+        </div>
+        <div class="product-list" id="product-list"></div>
+      </div>
+
+      <div class="panel panel-cart">
+        <div class="panel-head">
+          <h2>Keranjang</h2>
+          <button class="btn btn-ghost btn-sm" id="clear-cart">Kosongkan</button>
+        </div>
+        <div class="cart-items" id="cart-items"></div>
+        <div class="cart-summary">
+          <div class="row"><span>Subtotal</span><b id="sum-subtotal">Rp 0</b></div>
+          <div class="row diskon">
+            <span>Diskon
+              <select id="diskon-type">
+                <option value="persen">%</option>
+                <option value="nominal">Rp</option>
+              </select>
+              <input type="number" id="diskon-val" min="0" value="0">
+            </span>
+            <b id="sum-diskon">− Rp 0</b>
+          </div>
+          <div class="row"><span>Pajak (PPN 11%)</span><b id="sum-pajak">Rp 0</b></div>
+          <div class="row total"><span>Total</span><b id="sum-total">Rp 0</b></div>
+          <button class="btn btn-primary btn-pay" id="btn-pay">Bayar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PRODUK ============ -->
+  <section id="view-produk" class="view">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Manajemen Produk</h2>
+        <button class="btn btn-primary" id="btn-add-product">+ Produk</button>
+      </div>
+      <table class="table" id="produk-table">
+        <thead><tr><th>Nama</th><th>Kategori</th><th>Harga</th><th>Stok</th><th>Aksi</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ RIWAYAT ============ -->
+  <section id="view-riwayat" class="view">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Riwayat Transaksi</h2>
+        <input type="date" id="riwayat-date">
+      </div>
+      <div class="riwayat-list" id="riwayat-list"></div>
+    </div>
+  </section>
+
+  <!-- ============ LAPORAN ============ -->
+  <section id="view-laporan" class="view">
+    <div class="panel">
+      <div class="panel-head"><h2>Laporan Hari Ini</h2></div>
+      <div class="laporan-grid" id="laporan"></div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ MODAL BAYAR ============ -->
+<div class="modal" id="modal-pay">
+  <div class="modal-box">
+    <h3>Pembayaran</h3>
+    <div class="pay-total">Total: <b id="pay-total"></b></div>
+    <label>Uang diterima</label>
+    <input type="number" id="pay-amount" min="0" placeholder="0" autofocus>
+    <div class="quick-cash">
+      <button data-cash="exact">Uang Pas</button>
+      <button data-cash="50000">50.000</button>
+      <button data-cash="100000">100.000</button>
+    </div>
+    <div class="kembali">Kembalian: <b id="pay-kembali">Rp 0</b></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="pay-cancel">Batal</button>
+      <button class="btn btn-primary" id="pay-confirm">Konfirmasi</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL PRODUK ============ -->
+<div class="modal" id="modal-product">
+  <div class="modal-box">
+    <h3 id="product-modal-title">Tambah Produk</h3>
+    <label>Nama</label><input type="text" id="p-nama" autocomplete="off">
+    <label>Kategori</label><input type="text" id="p-kategori" autocomplete="off">
+    <label>Harga (Rp)</label><input type="number" id="p-harga" min="0">
+    <label>Stok</label><input type="number" id="p-stok" min="0">
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="p-cancel">Batal</button>
+      <button class="btn btn-primary" id="p-save">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL STRUK ============ -->
+<div class="modal" id="modal-struk">
+  <div class="modal-box struk-box">
+    <div class="struk" id="struk-content"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="struk-close">Tutup</button>
+      <button class="btn btn-primary" id="struk-print">Cetak</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

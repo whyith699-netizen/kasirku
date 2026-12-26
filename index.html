@@ -11,7 +11,7 @@
   <div class="brand"><span class="logo">◆</span> KasirKu</div>
   <nav class="tabs">
     <button class="tab active" data-view="kasir">Kasir</button>
-    <button class="tab" data-view="produk">Produk</button>
+    <button class="tab" data-view="admin">Admin</button>
     <button class="tab" data-view="riwayat">Riwayat</button>
     <button class="tab" data-view="laporan">Laporan</button>
   </nav>
@@ -56,21 +56,51 @@
     </div>
   </section>
 
-  <!-- ============ PRODUK ============ -->
-  <section id="view-produk" class="view">
+  <!-- ============ ADMIN ============ -->
+<section id="view-admin" class="view">
+  <div class="admin-grid">
     <div class="panel">
       <div class="panel-head">
-        <h2>Manajemen Produk</h2>
-        <button class="btn btn-primary" id="btn-add-product">+ Produk</button>
+        <h2>Manajemen Menu</h2>
+        <button class="btn btn-primary" id="btn-add-product">+ Menu</button>
       </div>
+      <div class="table-wrap">
       <table class="table" id="produk-table">
-        <thead><tr><th>Nama</th><th>Kategori</th><th>Harga</th><th>Stok</th><th>Aksi</th></tr></thead>
+        <thead><tr><th>Nama</th><th>Kategori</th><th>Harga</th><th>Stok</th><th>Status</th><th>Aksi</th></tr></thead>
         <tbody></tbody>
       </table>
+      </div>
     </div>
-  </section>
 
-  <!-- ============ RIWAYAT ============ -->
+    <div class="panel">
+      <div class="panel-head"><h2>Keuangan</h2>
+        <button class="btn btn-primary" id="btn-add-expense">+ Pengeluaran</button>
+      </div>
+      <div class="finance-cards" id="finance-cards"></div>
+      <div class="table-wrap">
+      <table class="table" id="expense-table">
+        <thead><tr><th>Tanggal</th><th>Keterangan</th><th>Jumlah</th><th>Tipe</th><th>Aksi</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:1.2rem">
+    <div class="panel-head">
+      <h2>Semua Transaksi</h2>
+      <input type="date" id="admin-date">
+    </div>
+    <div class="table-wrap">
+    <table class="table" id="admin-tx-table">
+      <thead><tr><th>ID</th><th>Waktu</th><th>Item</th><th>Total</th><th>Bayar</th><th>Kembali</th><th>Aksi</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RIWAYAT ============ -->
   <section id="view-riwayat" class="view">
     <div class="panel">
       <div class="panel-head">
@@ -121,6 +151,21 @@
     <div class="modal-actions">
       <button class="btn btn-ghost" id="p-cancel">Batal</button>
       <button class="btn btn-primary" id="p-save">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL PENGELUARAN ============ -->
+<div class="modal" id="modal-expense">
+  <div class="modal-box">
+    <h3 id="expense-modal-title">Tambah Pengeluaran</h3>
+    <label>Tipe</label>
+    <select id="e-type"><option value="keluar">Pengeluaran</option><option value="masuk">Pemasukan</option></select>
+    <label>Keterangan</label><input type="text" id="e-desc" autocomplete="off">
+    <label>Jumlah (Rp)</label><input type="number" id="e-amount" min="0">
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="e-cancel">Batal</button>
+      <button class="btn btn-primary" id="e-save">Simpan</button>
     </div>
   </div>
 </div>

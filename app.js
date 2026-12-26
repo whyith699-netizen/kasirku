@@ -22,6 +22,7 @@ const SEED = [
 
 let products   = DB.get('products', null) || (()=>{ DB.set('products', SEED); return SEED; })();
 let txs        = DB.get('txs', []);
+let expenses   = DB.get('expenses', []);  // {id, tanggal, desc, amount, type: keluar|masuk}
 let cart       = DB.get('cart', []);           // [{id, qty}]
 let diskonType = DB.get('diskonType', 'persen');
 let diskonVal  = DB.get('diskonVal', 0);
@@ -33,7 +34,7 @@ const $$ = s => document.querySelectorAll(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function saveAll(){
-  DB.set('products', products); DB.set('txs', txs);
+  DB.set('products', products); DB.set('txs', txs); DB.set('expenses', expenses);
   DB.set('cart', cart); DB.set('diskonType', diskonType); DB.set('diskonVal', diskonVal);
 }
 
@@ -60,7 +61,8 @@ function calc(){
 function renderProducts(){
   const q = ($('#search').value || '').toLowerCase();
   const list = products.filter(p =>
-    p.nama.toLowerCase().includes(q) || p.kategori.toLowerCase().includes(q));
+    p.aktif !== false && (
+    p.nama.toLowerCase().includes(q) || p.kategori.toLowerCase().includes(q)));
   $('#product-list').innerHTML = list.map(p => `
     <div class="product-card ${p.stok<=0?'out':''}" data-id="${p.id}" title="${esc(p.nama)}">
       ${p.stok<=0?'<span class="badge-out">Habis</span>':''}
@@ -77,7 +79,12 @@ function renderProdukTable(){
       <td>${esc(p.nama)}</td>
       <td>${esc(p.kategori)}</td>
       <td>${rp(p.harga)}</td>
-      <td>${p.stok}</td>
+      <td>
+        <button class="stok-btn" data-act="stok-minus" data-id="${p.id}">−</button>
+        ${p.stok}
+        <button class="stok-btn" data-act="stok-plus" data-id="${p.id}">+</button>
+      </td>
+      <td><span class="status-pill ${p.aktif===false?'nonaktif':'aktif'}" data-act="toggle" data-id="${p.id}">${p.aktif===false?'Nonaktif':'Aktif'}</span></td>
       <td><div class="aksi">
         <button class="edit" data-id="${p.id}">Edit</button>
         <button class="del" data-id="${p.id}">Hapus</button>
@@ -129,12 +136,85 @@ function renderLaporan(){
   const today = new Date().toISOString().slice(0,10);
   const list = txs.filter(t => t.tanggal === today);
   const omzet = list.reduce((s,t)=>s+t.total, 0);
+  const expToday = expenses.filter(e=>e.tanggal===today);
+  const pengeluaran = expToday.filter(e=>e.type==='keluar').reduce((s,e)=>s+e.amount,0);
+  const pemasukanLain = expToday.filter(e=>e.type==='masuk').reduce((s,e)=>s+e.amount,0);
+  const bersih = omzet - pengeluaran + pemasukanLain;
   const item  = list.reduce((s,t)=>s+t.lines.reduce((a,l)=>a+l.qty,0), 0);
   $('#laporan').innerHTML = `
     <div class="lap-card"><div class="lap-label">Transaksi Hari Ini</div><div class="lap-val">${list.length}</div></div>
     <div class="lap-card"><div class="lap-label">Item Terjual</div><div class="lap-val">${item}</div></div>
     <div class="lap-card"><div class="lap-label">Omzet Hari Ini</div><div class="lap-val green">${rp(omzet)}</div></div>
+    <div class="lap-card"><div class="lap-label">Pengeluaran Hari Ini</div><div class="lap-val red">${rp(pengeluaran)}</div></div>
+    <div class="lap-card"><div class="lap-label">Laba Bersih Hari Ini</div><div class="lap-val ${bersih>=0?'green':'red'}">${rp(bersih)}</div></div>
     <div class="lap-card"><div class="lap-label">Total Produk</div><div class="lap-val">${products.length}</div></div>`;
+}
+
+// ---------- admin: keuangan ----------
+function renderFinance(){
+  const today = new Date().toISOString().slice(0,10);
+  const pengeluaran = expenses.filter(e=>e.type==='keluar').reduce((s,e)=>s+e.amount,0);
+  const pemasukanLain = expenses.filter(e=>e.type==='masuk').reduce((s,e)=>s+e.amount,0);
+  const omzet = txs.reduce((s,t)=>s+t.total,0);
+  $('#finance-cards').innerHTML = `
+    <div class="fin-card"><div class="f-label">Total Omzet</div><div class="f-val green">${rp(omzet)}</div></div>
+    <div class="fin-card"><div class="f-label">Total Pengeluaran</div><div class="f-val red">${rp(pengeluaran)}</div></div>
+    <div class="fin-card"><div class="f-label">Saldo Bersih</div><div class="f-val ${omzet-pengeluaran+pemasukanLain>=0?'green':'red'}">${rp(omzet-pengeluaran+pemasukanLain)}</div></div>`;
+  const rows = expenses.slice().sort((a,b)=>b.id-a.id).map(e => `
+    <tr>
+      <td>${e.tanggal}</td>
+      <td>${esc(e.desc)}</td>
+      <td>${rp(e.amount)}</td>
+      <td><span class="tx-type ${e.type}">${e.type==='keluar'?'Keluar':'Masuk'}</span></td>
+      <td><div class="aksi"><button class="del-exp" data-id="${e.id}">Hapus</button></div></td>
+    </tr>`).join('');
+  $('#expense-table tbody').innerHTML = rows || '<tr><td colspan="5" style="color:var(--muted)">Belum ada catatan.</td></tr>';
+}
+
+let editExpId = null;
+function openExpenseModal(e){
+  editExpId = e ? e.id : null;
+  $('#expense-modal-title').textContent = e ? 'Edit Catatan' : 'Tambah Pengeluaran';
+  $('#e-type').value = e ? e.type : 'keluar';
+  $('#e-desc').value = e ? e.desc : '';
+  $('#e-amount').value = e ? e.amount : '';
+  $('#modal-expense').classList.add('open');
+  setTimeout(()=>$('#e-desc').focus(), 50);
+}
+function saveExpense(){
+  const desc = $('#e-desc').value.trim();
+  const amount = parseInt($('#e-amount').value, 10);
+  const type = $('#e-type').value;
+  if(!desc){ toast('Keterangan wajib diisi', 'err'); return; }
+  if(isNaN(amount) || amount <= 0){ toast('Jumlah tidak valid', 'err'); return; }
+  if(editExpId){
+    const e = expenses.find(x=>x.id===editExpId);
+    Object.assign(e, {desc, amount, type});
+  } else {
+    expenses.push({id: expenses.length ? Math.max(...expenses.map(x=>x.id))+1 : 1,
+      tanggal: new Date().toISOString().slice(0,10), desc, amount, type});
+  }
+  saveAll(); $('#modal-expense').classList.remove('open');
+  renderFinance(); renderLaporan(); toast('Catatan tersimpan', 'ok');
+}
+function deleteExpense(id){
+  expenses = expenses.filter(x=>x.id!==id);
+  saveAll(); renderFinance(); renderLaporan(); toast('Catatan dihapus', 'ok');
+}
+
+function renderAdminTx(){
+  const d = $('#admin-date').value;
+  const list = txs.filter(t=>!d || t.tanggal===d).sort((a,b)=>b.id-a.id);
+  $('#admin-tx-table tbody').innerHTML = list.map(t => `
+    <tr>
+      <td>#${String(t.id).padStart(5,'0')}</td>
+      <td>${t.tanggal} ${t.jam}</td>
+      <td>${t.lines.map(l=>`${esc(l.nama)} ×${l.qty}`).join(', ')}</td>
+      <td>${rp(t.total)}</td>
+      <td>${rp(t.bayar)}</td>
+      <td>${rp(t.kembali)}</td>
+      <td><div class="aksi"><button class="view-tx" data-id="${t.id}">Struk</button></div></td>
+    </tr>`).join('') || '<tr><td colspan="7" style="color:var(--muted)">Belum ada transaksi.</td></tr>';
 }
 
 // ---------- cart actions ----------
@@ -252,7 +332,7 @@ function saveProduct(){
   if(isNaN(stok) || stok < 0){ toast('Stok tidak valid', 'err'); return; }
   if(editId){
     const p = products.find(x=>x.id===editId);
-    Object.assign(p, {nama, kategori, harga, stok});
+    Object.assign(p, {nama, kategori, harga, stok, aktif: p.aktif === false ? false : true});
     // buang dari cart jika stok berkurang di bawah qty cart
     const c = cart.find(c=>c.id===editId);
     if(c && c.qty > stok) c.qty = stok;
@@ -278,7 +358,7 @@ function switchView(name){
   $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-'+name));
   if(name === 'riwayat') renderRiwayat();
   if(name === 'laporan') renderLaporan();
-  if(name === 'produk') renderProdukTable();
+  if(name === 'admin'){ renderProdukTable(); renderFinance(); renderAdminTx(); }
 }
 function renderAll(){ renderProducts(); renderCart(); renderLaporan(); renderProdukTable(); }
 
@@ -304,8 +384,27 @@ document.addEventListener('click', e => {
   const card = e.target.closest('.product-card');
   if(card && !card.classList.contains('out')) addToCart(+card.dataset.id);
 
+  const sb = e.target.closest('[data-act="stok-minus"],[data-act="stok-plus"]');
+  if(sb){
+    const p = products.find(x=>x.id===+sb.dataset.id);
+    if(sb.dataset.act==='stok-plus') p.stok++;
+    else if(p.stok>0) p.stok--;
+    saveAll(); renderProdukTable(); renderProducts(); renderLaporan();
+  }
+  const tg = e.target.closest('[data-act="toggle"]');
+  if(tg){
+    const p = products.find(x=>x.id===+tg.dataset.id);
+    p.aktif = p.aktif === false ? true : false;
+    saveAll(); renderProdukTable(); renderProducts();
+    toast(p.aktif===false ? 'Menu dinonaktifkan' : 'Menu diaktifkan', 'ok');
+  }
+  const de = e.target.closest('.del-exp');
+  if(de) deleteExpense(+de.dataset.id);
+  const vt = e.target.closest('.view-tx');
+  if(vt){ const tx = txs.find(x=>x.id===+vt.dataset.id); if(tx) showStruk(tx); }
+
   const cb = e.target.closest('[data-act]');
-  if(cb) cartAct(cb.dataset.act, +cb.dataset.id);
+  if(cb && !sb && !tg) cartAct(cb.dataset.act, +cb.dataset.id);
 
   const t = e.target.closest('.tab');
   if(t) switchView(t.dataset.view);
@@ -338,6 +437,10 @@ $('#clear-cart').addEventListener('click', () => {
 });
 $('#btn-pay').addEventListener('click', openPay);
 $('#btn-add-product').addEventListener('click', ()=>openProductModal(null));
+$('#btn-add-expense').addEventListener('click', ()=>openExpenseModal(null));
+$('#e-cancel').addEventListener('click', ()=>$('#modal-expense').classList.remove('open'));
+$('#e-save').addEventListener('click', saveExpense);
+$('#admin-date').addEventListener('change', renderAdminTx);
 $('#pay-cancel').addEventListener('click', ()=>$('#modal-pay').classList.remove('open'));
 $('#pay-confirm').addEventListener('click', confirmPay);
 $('#pay-amount').addEventListener('input', updateKembali);

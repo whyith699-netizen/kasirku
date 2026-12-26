@@ -151,3 +151,20 @@ input[type=number]::-webkit-inner-spin-button{opacity:.4}
   .tabs{justify-content:flex-start;overflow-x:auto}
   .clock{display:none}
 }
+
+/* admin */
+.admin-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:1.2rem;max-width:1400px;margin:0 auto}
+.table-wrap{overflow-x:auto;max-height:60vh;overflow-y:auto}
+.finance-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;padding:1rem 1.2rem 0}
+.fin-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.9rem 1rem}
+.fin-card .f-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:.25rem}
+.fin-card .f-val{font-size:1.1rem;font-weight:700;font-variant-numeric:tabular-nums}
+.fin-card .f-val.green{color:var(--green)}
+.fin-card .f-val.red{color:var(--red)}
+.status-pill{display:inline-block;padding:.2rem .55rem;border-radius:20px;font-size:.68rem;font-weight:700;text-transform:uppercase}
+.status-pill.aktif{background:rgba(0,184,148,.15);color:var(--green)}
+.status-pill.nonaktif{background:rgba(225,112,85,.15);color:var(--red)}
+.tx-type{font-size:.72rem;padding:.15rem .5rem;border-radius:6px;font-weight:600}
+.tx-type.keluar{background:rgba(225,112,85,.15);color:var(--red)}
+.tx-type.masuk{background:rgba(0,184,148,.15);color:var(--green)}
+@media(max-width:900px){.admin-grid{grid-template-columns:1fr}}

@@ -107,7 +107,7 @@ function renderCart(){
         <button data-act="plus" data-id="${l.id}">+</button>
       </div>
       <div class="ci-harga">${rp(l.product.harga*l.qty)}</div>
-      <button class="ci-del" data-act="del" data-id="${l.id}">✕</button>
+      <button class="ci-del" data-act="del" data-id="${l.id}" aria-label="Hapus">×</button>
     </div>`).join('')
     : '<div class="cart-empty">Keranjang kosong.<br>Klik produk untuk menambahkan.</div>';
 

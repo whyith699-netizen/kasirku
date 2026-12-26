@@ -4,7 +4,7 @@
   --text:#e8e9ef; --muted:#8b8fa3; --accent:#6c5ce7; --accent2:#a29bfe;
   --green:#00b894; --red:#e17055; --yellow:#fdcb6e;
   --radius:14px; --radius-sm:9px;
-  --shadow:0 4px 24px rgba(0,0,0,.35);
+  --shadow:0 2px 12px rgba(0,0,0,.4);
 }
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
